@@ -22,7 +22,9 @@ ACCESS_TOKEN = os.environ.get("ACCESS_TOKEN")
 CAPTION = "Part {part}\n\n#yourhashtags"
 # -----------------------------------
 
-API = "https://graph.instagram.com/v25.0"
+# Tokens starting with "IG" use Instagram's host; Facebook-style tokens (EAA...) use Facebook's
+API = ("https://graph.instagram.com/v25.0" if (ACCESS_TOKEN or "").startswith("IG")
+       else "https://graph.facebook.com/v25.0")
 STATE = Path(__file__).with_name("posted.json")
 NAME = re.compile(r"Part_(\d+)_-_Image_(\d+)_.*\.png$", re.IGNORECASE)
 
