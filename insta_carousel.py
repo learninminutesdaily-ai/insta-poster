@@ -126,7 +126,13 @@ def main():
     if not 2 <= len(files) <= 10:
         raise SystemExit(f"Part {part} has {len(files)} images; a carousel needs 2 to 10.")
 
-    caption = build_caption(part, load_captions())
+    rows = load_captions()
+    print(f"captions.csv: {len(rows)} row(s) found, for Part(s) {sorted(rows)}")
+    if part not in rows:
+        raise SystemExit(f"No row for Part {part} in captions.csv (is the file in the "
+                         "repository next to insta_carousel.py, saved as CSV, with a "
+                         "'part' column?). Nothing was posted.")
+    caption = build_caption(part, rows)
     print(f"Part {part}:", *[f.name for f in files], sep="\n  ")
     print("\nCaption:\n" + caption + "\n")
     if dry_run:
