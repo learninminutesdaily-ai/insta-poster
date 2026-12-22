@@ -4,6 +4,7 @@ Setup:    pip install requests pillow
 Preview:  python insta_carousel.py --dry-run
 Post:     python insta_carousel.py
 """
+import csv
 import json
 import os
 import re
@@ -101,7 +102,9 @@ def main():
     if not 2 <= len(files) <= 10:
         raise SystemExit(f"Part {part} has {len(files)} images; a carousel needs 2 to 10.")
 
+    caption = build_caption(part, load_captions())
     print(f"Part {part}:", *[f.name for f in files], sep="\n  ")
+    print("\nCaption:\n" + caption + "\n")
     if dry_run:
         return
 
@@ -114,7 +117,7 @@ def main():
 
     carousel = call("POST", f"{IG_USER_ID}/media", media_type="CAROUSEL",
                     children=",".join(children),
-                    caption=CAPTION.format(part=part))["id"]
+                    caption=caption)["id"]
     wait_until_ready(carousel)
     call("POST", f"{IG_USER_ID}/media_publish", creation_id=carousel)
 
