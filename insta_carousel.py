@@ -70,6 +70,30 @@ def publish_jpegs(files):
     return [f"https://raw.githubusercontent.com/{repo}/{sha}/ready/{n}" for n in names]
 
 
+def load_captions():
+    """Read captions.csv (columns: part, title, description, keywords, hashtags)."""
+    path = Path(__file__).with_name("captions.csv")
+    rows = {}
+    if path.exists():
+        with open(path, newline="", encoding="utf-8-sig") as fh:
+            for row in csv.DictReader(fh):
+                row = {k.strip().lower(): (v or "").strip() for k, v in row.items() if k}
+                if row.get("part", "").isdigit():
+                    rows[int(row["part"])] = row
+    return rows
+
+
+def build_caption(part, rows):
+    row = rows.get(part)
+    if not row:
+        return CAPTION.format(part=part)
+    tags = " ".join(t if t.startswith("#") else "#" + t
+                    for t in row.get("hashtags", "").replace(",", " ").split())
+    blocks = [row.get("title", ""), row.get("description", ""),
+              row.get("keywords", ""), tags]
+    return "\n\n".join(b for b in blocks if b)[:2200]
+
+
 def call(method, endpoint, **params):
     params["access_token"] = ACCESS_TOKEN
     kwargs = {"params": params} if method == "GET" else {"data": params}
